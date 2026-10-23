@@ -11,6 +11,6 @@ class GreetingServiceTest {
         GreetingService service = new GreetingService();
         String result = service.greet("Ricardo");
 
-        assertEquals("Hello, Virginia!", result);
+        assertEquals("Hello, Ricardo!", result);
     }
 }
