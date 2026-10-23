@@ -10,6 +10,7 @@ class GreetingServiceTest {
     void greetReturnsPersonalizedMessage() {
         GreetingService service = new GreetingService();
         String result = service.greet("Ricardo");
-        assertEquals("Hello, Ricardo!", result);
+
+        assertEquals("Hello, Virginia!", result);
     }
 }
