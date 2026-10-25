@@ -7,3 +7,7 @@ build_spring_boot:
   script:
     - chmod +x mvnw
     - ./mvnw -B -f 14-spring-boot/pom.xml clean verify
+  artifacts:
+    when: always
+    reports:
+      junit: 14-spring-boot/target/surefire-reports/TEST-*.xml
