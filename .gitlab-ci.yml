@@ -1,6 +1,13 @@
 stages:
-    - build
-    - test
+  - build
+  - test
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  paths:
+    - .m2/repository/
 
 build_spring_boot:
   stage: build
