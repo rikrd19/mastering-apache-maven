@@ -39,8 +39,10 @@ Each laboratory focuses on specific Maven concepts through executable projects, 
 | Lab | Topic |
 |---|---|
 | `14-spring-boot` | Spring Boot application, dependency packaging, executable JARs and HTTP endpoint verification |
+| `15-maven-dependencies` | Independent Maven projects, library installation and dependency consumption |
 
 See the [Spring Boot laboratory](14-spring-boot/README.md) for the complete walkthrough.
+See the [Maven Dependencies laboratory](15-maven-dependencies/README.md) for the complete walkthrough.
 
 ## Learning Approach
 

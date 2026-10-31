@@ -1,4 +1,4 @@
-# Command Reference
+ Command Reference
 
 This file contains the commands used throughout the Apache Maven course.
 
@@ -1828,3 +1828,83 @@ mvn package -N
 ```
 
 Process only the current project and do not recurse into modules.
+---
+
+# 21. Independent Maven Projects: Library and Consumer
+
+This laboratory demonstrates how two independent Maven projects share a Java library through the local Maven repository.
+
+## Project structure
+
+```text
+15-maven-dependencies/
+├── library/
+│   ├── pom.xml
+│   └── src/main/java/com/renzo/library/GreetingService.java
+└── consumer/
+    ├── pom.xml
+    └── src/main/java/com/renzo/consumer/Main.java
+```
+
+## 1. Install the library into the local repository
+
+From the repository root:
+
+```bash
+./mvnw -f 15-maven-dependencies/library/pom.xml clean install
+```
+
+This command cleans, builds, packages and installs the library into the local Maven repository.
+
+Expected artifact:
+
+```text
+~/.m2/repository/com/renzo/maven/greeting-library/1.0.0-SNAPSHOT/
+```
+
+## 2. Declare the library dependency in the consumer
+
+In `consumer/pom.xml`:
+
+```xml
+<dependency>
+    <groupId>com.renzo.maven</groupId>
+    <artifactId>greeting-library</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+</dependency>
+```
+
+Maven resolves the dependency from the local repository.
+
+## 3. Build the consumer
+
+```bash
+./mvnw -f 15-maven-dependencies/consumer/pom.xml clean package
+```
+
+Expected artifact:
+
+```text
+15-maven-dependencies/consumer/target/greeting-consumer-1.0.0-SNAPSHOT.jar
+```
+
+## 4. Run the consumer with the library on the classpath
+
+```bash
+java -cp "15-maven-dependencies/consumer/target/classes:$HOME/.m2/repository/com/renzo/maven/greeting-library/1.0.0-SNAPSHOT/greeting-library-1.0.0-SNAPSHOT.jar" com.renzo.consumer.Main
+```
+
+Expected output:
+
+```text
+Hello, Renzo!
+```
+
+## 5. Important concepts
+
+- `package`: generates the project's artifact inside `target/`.
+- `install`: installs the artifact into the local Maven repository.
+- `deploy`: publishes the artifact to a remote repository.
+- A Maven dependency is identified by its coordinates: `groupId`, `artifactId` and `version`.
+- Independent Maven projects can share artifacts through a repository without being part of the same multi-module build.
+
