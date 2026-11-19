@@ -1,19 +1,24 @@
-# Maven
-target/
+# Maven build output
+**/target/
+
+# Java compiled files
 *.class
 
 # Logs
 *.log
 
+# Generated Maven investigation files
+effective-pom.xml
+dependency-reduced-pom.xml
+tree.txt
+
 # Maven Wrapper
 .mvn/timing.properties
 
-# IDE - IntelliJ
+# IDE
 .idea/
 *.iml
-
-# IDE - VS Code
 .vscode/
 
-# Sistema operativo
+# macOS
 .DS_Store

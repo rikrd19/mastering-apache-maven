@@ -1908,3 +1908,185 @@ Hello, Renzo!
 - A Maven dependency is identified by its coordinates: `groupId`, `artifactId` and `version`.
 - Independent Maven projects can share artifacts through a repository without being part of the same multi-module build.
 
+
+# 22. Multi-Module Maven Build: Real Project
+
+The course laboratory is located at:
+
+```text
+16-maven-multi-module/
+├── pom.xml
+├── common/
+│   ├── pom.xml
+│   └── src/main/java/
+├── service/
+│   ├── pom.xml
+│   └── src/main/java/
+└── application/
+    ├── pom.xml
+    ├── src/main/java/
+    └── src/test/java/
+```
+
+The dependency relationships are:
+
+```text
+application
+    |
+    v
+service
+    |
+    v
+common
+```
+
+## Build the complete reactor
+
+```bash
+./mvnw -f 16-maven-multi-module/pom.xml clean verify
+```
+
+Builds all modules in dependency order.
+
+## Build one module and its required dependencies
+
+```bash
+./mvnw -f 16-maven-multi-module/pom.xml -pl application -am clean verify
+```
+
+- `-pl application` selects the application module.
+- `-am` also builds the reactor modules required by application.
+
+Expected reactor modules:
+
+```text
+mastering-maven-multimodule
+common
+service
+application
+```
+
+## Inspect the application dependency tree within the reactor
+
+```bash
+./mvnw -f 16-maven-multi-module/pom.xml -pl application -am dependency:tree -Dverbose
+```
+
+Using `-pl application -am` allows Maven to resolve the internal module dependencies through the reactor.
+
+---
+
+# 23. Maven BOM
+
+A Bill of Materials (BOM) centralizes dependency versions.
+
+Example using the JUnit BOM in the parent POM:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.junit</groupId>
+            <artifactId>junit-bom</artifactId>
+            <version>5.12.2</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
+
+A child module can declare JUnit without specifying its version:
+
+```xml
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter</artifactId>
+    <scope>test</scope>
+</dependency>
+```
+
+The BOM manages the version. It does not automatically add every dependency listed in the BOM.
+
+---
+
+# 24. Maven Plugin Management and Enforcer
+
+## pluginManagement
+
+`pluginManagement` centralizes plugin versions and configuration.
+
+It does not, by itself, activate every plugin declared inside it.
+
+Example:
+
+```xml
+<build>
+    <pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>check-maven-version</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireMavenVersion>
+                                    <version>[3.9,)</version>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </pluginManagement>
+
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+        </plugin>
+    </plugins>
+</build>
+```
+
+The declaration under `build/plugins` activates the plugin using the configuration managed by `pluginManagement`.
+
+## Maven Enforcer Plugin
+
+The Enforcer Plugin checks rules that a Maven build must satisfy.
+
+In this laboratory, it checks that the Maven version is 3.9 or newer.
+
+The execution is bound to the `validate` phase.
+
+Run:
+
+```bash
+./mvnw -f 16-maven-multi-module/pom.xml clean verify
+```
+
+Expected output includes:
+
+```text
+--- enforcer:3.5.0:enforce (check-maven-version) ---
+
+Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+```
+
+The execution is inherited by the child modules in this laboratory.
+
+## Inspect the effective POM
+
+```bash
+./mvnw -f 16-maven-multi-module/pom.xml help:effective-pom
+```
+
+The effective POM helps verify inherited plugin versions, configuration and executions.

@@ -1,3 +1,4 @@
+
 # Mastering Apache Maven
 
 > A hands-on Maven laboratory for Java, CI/CD and DevSecOps.
@@ -11,25 +12,23 @@ This repository has two purposes:
 
 This repository documents a practical journey through Apache Maven, from fundamental concepts to production-oriented Java builds.
 
-The goal is not simply to learn Maven commands, but to understand how Maven works internally and how to use it effectively from the terminal.
+The goal is not simply to learn Maven commands, but to understand how Maven works and how to use it effectively from the terminal.
 
 ## What This Repository Demonstrates
 
-- Maven project structure
-- POM configuration
+- Maven project structure and POM configuration
+- Maven Wrapper and Java compatibility
 - Dependency management and scopes
-- Transitive dependencies
+- Transitive dependencies and exclusions
 - Dependency conflict resolution
-- Build lifecycle
-- Plugins and goals
-- Maven Wrapper
-- Profiles
-- Parent POMs and BOMs
-- Multi-module projects
-- Spring Boot applications
+- BOMs and dependencyManagement
+- Maven build lifecycles, phases and goals
+- Plugin configuration and pluginManagement
+- Parent POMs and inheritance
+- Multi-module projects and reactor builds
+- Spring Boot applications and executable JARs
 - CI/CD integration
-- Build quality and security
-- Troubleshooting
+- Build quality, security and troubleshooting
 - Reproducible builds
 
 ## Practical Labs
@@ -39,10 +38,14 @@ Each laboratory focuses on specific Maven concepts through executable projects, 
 | Lab | Topic |
 |---|---|
 | `14-spring-boot` | Spring Boot application, dependency packaging, executable JARs and HTTP endpoint verification |
-| `15-maven-dependencies` | Independent Maven projects, library installation and dependency consumption |
+| `15-maven-dependencies` | Independent Maven projects, library installation, dependency consumption and dependency management |
+| `16-maven-multi-module` | Parent POMs, aggregation, inheritance, reactor builds, BOMs and plugin management |
 
-See the [Spring Boot laboratory](14-spring-boot/README.md) for the complete walkthrough.
-See the [Maven Dependencies laboratory](15-maven-dependencies/README.md) for the complete walkthrough.
+See the laboratory documentation:
+
+- [Spring Boot Laboratory](14-spring-boot/README.md)
+- [Maven Dependencies Laboratory](15-maven-dependencies/README.md)
+- [Maven Multi-Module Laboratory](16-maven-multi-module/README.md)
 
 ## Learning Approach
 
@@ -58,6 +61,8 @@ The laboratories follow a practical workflow:
 ## Java Compatibility
 
 The repository includes hands-on work with multiple Java versions, focusing on compilation configuration, runtime requirements and compatibility.
+
+Java 21 is the main modern reference version. Additional laboratories cover Java 8, 11 and 17 compatibility.
 
 ## Portfolio Objectives
 
