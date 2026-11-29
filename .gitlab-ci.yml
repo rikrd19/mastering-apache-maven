@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - deploy
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
@@ -26,3 +27,33 @@ test_spring_boot:
     when: always
     reports:
       junit: 14-spring-boot/target/surefire-reports/TEST-*.xml
+
+verify_company_utils:
+  stage: test
+  variables:
+    JAVA_HOME: "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+  tags:
+    - macos
+    - maven
+    - nexus
+  script:
+    - export PATH="$JAVA_HOME/bin:$PATH"
+    - java -version
+    - mvn -B clean verify
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy_company_utils:
+  stage: deploy
+  variables:
+    JAVA_HOME: "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+  tags:
+    - macos
+    - maven
+    - nexus
+  script:
+    - export PATH="$JAVA_HOME/bin:$PATH"
+    - java -version
+    - mvn -B deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

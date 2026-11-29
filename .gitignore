@@ -1,6 +1,9 @@
 # Maven build output
 **/target/
 
+# Local environment variables
+.env
+
 # Java compiled files
 *.class
 
