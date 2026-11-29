@@ -39,7 +39,7 @@ verify_company_utils:
   script:
     - export PATH="$JAVA_HOME/bin:$PATH"
     - java -version
-    - mvn -B clean verify
+    - mvn -B -f 17-maven-artifact-repositories/maven-projects/company-utils/pom.xml clean verify
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
@@ -54,6 +54,6 @@ deploy_company_utils:
   script:
     - export PATH="$JAVA_HOME/bin:$PATH"
     - java -version
-    - mvn -B deploy
+    - mvn -B -f 17-maven-artifact-repositories/maven-projects/company-utils/pom.xml deploy
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
