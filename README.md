@@ -31,6 +31,7 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 | `16-maven-multi-module` | 3-module reactor (`common` → `service` → `application`), parent inheritance, selective builds (`-pl`, `-am`), BOMs, and `maven-enforcer-plugin` | [Lab 16 README](16-maven-multi-module/README.md) |
 | `17-maven-artifact-repositories` | Self-hosted Nexus via Docker Compose, `settings.xml` credential management, Snapshot/Release publishing (`company-utils`), internal consumption (`company-consumer`), and GitLab CI/CD | [Lab 17 README](17-maven-artifact-repositories/README.md) · [Commands](17-maven-artifact-repositories/COMMANDS.md) |
 | `18-java-compatibility-toolchains` | Independent Maven projects targeting Java 8, 11, 17, and 21; Maven Compiler Plugin, Maven Toolchains Plugin, JDK selection, and bytecode compatibility verification | [Lab 18 README](18-java-compatibility-toolchains/README.md) · [Commands](18-java-compatibility-toolchains/COMMANDS.md) |
+| `19-maven-transitive-dependencies` | Transitive dependency resolution, nearest-definition mediation, `jackson-bom` alignment, `maven-enforcer-plugin` (`dependencyConvergence`), `<exclusions>`, and runtime `NoClassDefFoundError` analysis | [Lab 19 README](19-maven-transitive-dependencies/README.md) · [Commands](19-maven-transitive-dependencies/COMMANDS.md) |
 
 ### Command Reference
 
@@ -87,6 +88,19 @@ Before executing these builds, configure the four JDK installations and the Mave
 
 For Lab 17 (Nexus Repository and private artifact deployment), follow the Docker Compose and `~/.m2/settings.xml` setup guide in [17-maven-artifact-repositories/README.md](17-maven-artifact-repositories/README.md).
 
+### Lab 19 — Transitive Dependencies, Exclusions & Convergence
+
+```bash
+# Verify dependency convergence and build
+./mvnw -f 19-maven-transitive-dependencies/maven-projects/dependency-conflict/pom.xml clean verify
+
+# Inspect the resolved dependency tree
+./mvnw -f 19-maven-transitive-dependencies/maven-projects/dependency-conflict/pom.xml dependency:tree -Dverbose
+
+# Execute the JSON/YAML sample application
+./mvnw -f 19-maven-transitive-dependencies/maven-projects/dependency-conflict/pom.xml compile exec:java -Dexec.mainClass="com.example.conflict.App"
+```
+
 ## CI/CD Pipeline
 
 The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`build` → `test` → `deploy`) with local Maven repository caching (`.m2/repository/`).
@@ -115,10 +129,10 @@ The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`bui
 - [x] GitLab CI/CD integration with dependency caching, JUnit reports, and artifact deployment
 - [x] Multi-JDK compatibility using Maven Toolchains (Java 8, 11, 17, and 21)
 - [x] Maven runtime vs compilation JDK separation and bytecode compatibility verification
+- [x] Transitive dependency mediation, `<exclusions>`, BOM alignment, and `dependencyConvergence` enforcement
 
 ### Planned Roadmap
 
-- [ ] Transitive dependency conflicts, `<exclusions>`, and dependency convergence rules
 - [ ] Build quality and DevSecOps checks (SBOM, vulnerability scanning, and reproducible builds)
 
 ## Engineering Workflow

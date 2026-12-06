@@ -2117,3 +2117,29 @@ javap -verbose 18-java-compatibility-toolchains/maven-projects/java-17/target/cl
 ```
 
 For the full set of commands across Java 8, 11, 17, and 21 (including CI/CD runner checks), see [18-java-compatibility-toolchains/COMMANDS.md](18-java-compatibility-toolchains/COMMANDS.md).
+
+
+# 26. Transitive Dependencies, Exclusions, and Dependency Convergence
+
+Lab 19 demonstrates transitive dependency resolution, nearest-definition mediation, Jackson BOM alignment, `maven-enforcer-plugin` (`dependencyConvergence`), and the runtime impact of excluding required transitive dependencies.
+
+## Inspect transitive dependencies and conflicts
+
+```bash
+./mvnw -f 19-maven-transitive-dependencies/maven-projects/dependency-conflict/pom.xml dependency:tree -Dverbose
+```
+
+## Enforce dependency convergence and build
+
+```bash
+./mvnw -f 19-maven-transitive-dependencies/maven-projects/dependency-conflict/pom.xml clean verify
+```
+
+## Compile and execute the application
+
+```bash
+./mvnw -f 19-maven-transitive-dependencies/maven-projects/dependency-conflict/pom.xml compile exec:java -Dexec.mainClass="com.example.conflict.App"
+```
+
+For the complete step-by-step troubleshooting and exclusion walkthrough, see [19-maven-transitive-dependencies/COMMANDS.md](19-maven-transitive-dependencies/COMMANDS.md).
+
