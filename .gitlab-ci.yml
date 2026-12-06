@@ -31,7 +31,7 @@ test_spring_boot:
 verify_company_utils:
   stage: test
   variables:
-    JAVA_HOME: "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+    JAVA_HOME: "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
   tags:
     - macos
     - maven
@@ -46,7 +46,7 @@ verify_company_utils:
 deploy_company_utils:
   stage: deploy
   variables:
-    JAVA_HOME: "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+    JAVA_HOME: "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
   tags:
     - macos
     - maven
