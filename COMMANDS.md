@@ -2090,3 +2090,30 @@ The execution is inherited by the child modules in this laboratory.
 ```
 
 The effective POM helps verify inherited plugin versions, configuration and executions.
+
+
+# 25. Java Compatibility and Maven Toolchains
+
+Lab 18 demonstrates how to build independent Maven projects targeting Java 8, 11, 17, and 21 while decoupling the Maven runtime JDK from the compilation JDK through Maven Toolchains (`~/.m2/toolchains.xml`).
+
+## Inspect installed Java versions
+
+```bash
+/usr/libexec/java_home -V
+```
+
+## Validate and inspect Maven Toolchains
+
+```bash
+xmllint --noout ~/.m2/toolchains.xml
+mvn toolchains:display-discovered-jdk-toolchains
+```
+
+## Build a toolchain-configured project and verify bytecode
+
+```bash
+mvn -f 18-java-compatibility-toolchains/maven-projects/java-17/pom.xml clean verify
+javap -verbose 18-java-compatibility-toolchains/maven-projects/java-17/target/classes/com/example/compatibility/App.class | grep "major version"
+```
+
+For the full set of commands across Java 8, 11, 17, and 21 (including CI/CD runner checks), see [18-java-compatibility-toolchains/COMMANDS.md](18-java-compatibility-toolchains/COMMANDS.md).

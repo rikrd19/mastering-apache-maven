@@ -1,6 +1,6 @@
 # Mastering Apache Maven
 
-> A hands-on Apache Maven engineering laboratory covering build lifecycles, dependency and plugin management, multi-module architectures, private artifact repositories, and CI/CD integration.
+> A hands-on Apache Maven engineering laboratory covering build lifecycles, dependency and plugin management, multi-module architectures, Java compatibility, private artifact repositories, and CI/CD integration.
 
 ## Overview
 
@@ -12,8 +12,8 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 
 | Tool / Technology | Role in Repository |
 |---|---|
-| **Apache Maven & Maven Wrapper (`./mvnw`)** | Build automation, reactor builds, wrapper (`3.10.0`) & Maven `3.9.x` |
-| **Java (JDK 21 / Targets 17 & 21)** | Primary modern reference JDK and compilation target configuration |
+| **Apache Maven & Maven Wrapper (`./mvnw`)** | Build automation, reactor builds, and reproducible Maven execution |
+| **Java (JDK 8, 11, 17, 21)** | Multi-version compatibility, compilation targets, and Maven Toolchains |
 | **Spring Boot 4.1.1** | Executable JAR repackaging, runtime profiles, and automated testing |
 | **JUnit 5 (BOM-managed)** | Unit and endpoint verification with Surefire JUnit XML reports |
 | **Sonatype Nexus Repository 3 (Docker Compose)** | Self-hosted Proxy, Hosted (Releases/Snapshots), and Group repositories |
@@ -28,62 +28,98 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 | `13-multi-module` | Introductory multi-module aggregator (`core`, `app`) with centralized `dependencyManagement` | [pom.xml](13-multi-module/pom.xml) |
 | `14-spring-boot` | Spring Boot executable JAR vs `.original`, `MANIFEST.MF` inspection, Maven vs Spring Boot profiles, and automated tests | [Lab 14 README](14-spring-boot/README.md) |
 | `15-maven-dependencies` | Independent `library` and `consumer` projects communicating through `mvn install` and the local `~/.m2` repository | [Lab 15 README](15-maven-dependencies/README.md) |
-| `16-maven-multi-module` | 3-module reactor (`common` -> `service` -> `application`), parent inheritance, selective builds (`-pl`, `-am`), BOMs, and `maven-enforcer-plugin` | [Lab 16 README](16-maven-multi-module/README.md) |
+| `16-maven-multi-module` | 3-module reactor (`common` → `service` → `application`), parent inheritance, selective builds (`-pl`, `-am`), BOMs, and `maven-enforcer-plugin` | [Lab 16 README](16-maven-multi-module/README.md) |
 | `17-maven-artifact-repositories` | Self-hosted Nexus via Docker Compose, `settings.xml` credential management, Snapshot/Release publishing (`company-utils`), internal consumption (`company-consumer`), and GitLab CI/CD | [Lab 17 README](17-maven-artifact-repositories/README.md) · [Commands](17-maven-artifact-repositories/COMMANDS.md) |
+| `18-java-compatibility-toolchains` | Independent Maven projects targeting Java 8, 11, 17, and 21; Maven Compiler Plugin, Maven Toolchains Plugin, JDK selection, and bytecode compatibility verification | [Lab 18 README](18-java-compatibility-toolchains/README.md) · [Commands](18-java-compatibility-toolchains/COMMANDS.md) |
 
 ### Command Reference
 
-- [COMMANDS.md](COMMANDS.md) — 24-section terminal reference covering lifecycles, phases vs goals, dependency trees, POM inspection, reactor flags, BOMs, and plugin management.
+- [COMMANDS.md](COMMANDS.md) — Root terminal reference covering Maven lifecycles, phases vs goals, dependency trees, POM inspection, reactor flags, BOMs, and plugin management.
+- Each laboratory may also include its own `COMMANDS.md` with specific setup, execution, and verification commands.
 
 ## Quick Start
 
-From the repository root, use the included Maven Wrapper (`./mvnw`) to run the main laboratories:
+From the repository root, use the included Maven Wrapper (`./mvnw`) to run the main laboratories.
+
+### Lab 14 — Spring Boot
 
 ```bash
-# Lab 14 — Build and test the Spring Boot application
 ./mvnw -f 14-spring-boot/pom.xml clean verify
+```
 
-# Lab 15 — Install local library and package the independent consumer
+### Lab 15 — Maven Dependencies
+
+```bash
+# Install the library into the local Maven repository
 ./mvnw -f 15-maven-dependencies/library/pom.xml clean install
-./mvnw -f 15-maven-dependencies/consumer/pom.xml clean package
 
-# Lab 16 — Build the full multi-module reactor (with Enforcer + JUnit checks)
+# Package the independent consumer
+./mvnw -f 15-maven-dependencies/consumer/pom.xml clean package
+```
+
+### Lab 16 — Maven Multi-Module
+
+```bash
+# Build the complete multi-module reactor
 ./mvnw -f 16-maven-multi-module/pom.xml clean verify
 
-# Lab 16 — Selective build for a single module and its upstream dependencies
+# Build one module and its upstream dependencies
 ./mvnw -f 16-maven-multi-module/pom.xml -pl application -am clean verify
 ```
 
-For Lab 17 (Nexus Repository + private artifact deployment), follow the Docker Compose and `~/.m2/settings.xml` setup guide in [17-maven-artifact-repositories/README.md](17-maven-artifact-repositories/README.md).
+### Lab 18 — Java Compatibility & Maven Toolchains
+
+Before executing these builds, configure the four JDK installations and the Maven Toolchains file at `~/.m2/toolchains.xml`. See the [Lab 18 README](18-java-compatibility-toolchains/README.md) for the complete setup.
+
+```bash
+# Java 8
+./mvnw -f 18-java-compatibility-toolchains/maven-projects/java-8/pom.xml clean verify
+
+# Java 11
+./mvnw -f 18-java-compatibility-toolchains/maven-projects/java-11/pom.xml clean verify
+
+# Java 17
+./mvnw -f 18-java-compatibility-toolchains/maven-projects/java-17/pom.xml clean verify
+
+# Java 21
+./mvnw -f 18-java-compatibility-toolchains/maven-projects/java-21/pom.xml clean verify
+```
+
+For Lab 17 (Nexus Repository and private artifact deployment), follow the Docker Compose and `~/.m2/settings.xml` setup guide in [17-maven-artifact-repositories/README.md](17-maven-artifact-repositories/README.md).
 
 ## CI/CD Pipeline
 
-The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`build` -> `test` -> `deploy`) with local Maven repository caching (`.m2/repository/`):
+The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`build` → `test` → `deploy`) with local Maven repository caching (`.m2/repository/`).
 
 | Job | Stage | Scope |
 |---|---|---|
 | `build_spring_boot` | `build` | Packages `14-spring-boot` using `./mvnw` in `maven:3.9-eclipse-temurin-21` |
-| `test_spring_boot` | `test` | Runs unit/endpoint tests and publishes Surefire JUnit XML reports |
+| `test_spring_boot` | `test` | Runs unit and endpoint tests and publishes Surefire JUnit XML reports |
 | `verify_company_utils` | `test` | Runs `mvn clean verify` for `company-utils` on the tagged macOS Nexus runner (`main` branch) |
 | `deploy_company_utils` | `deploy` | Publishes Snapshot artifacts to Nexus via `mvn deploy` using masked CI credentials (`main` branch) |
+
+**Lab 18 CI/CD note:** The Java compatibility projects are verified locally using Maven Toolchains. Integrating them into GitLab CI requires the runner environment to provide all requested JDK installations and a correctly configured `~/.m2/toolchains.xml` for the runner user. The current pipeline does not yet include Lab 18 jobs.
 
 ## Skills Demonstrated & Roadmap
 
 ### Implemented
+
 - [x] Standard Maven project layout, coordinates, and POM configuration
-- [x] Maven Wrapper (`./mvnw`) and JDK compilation target configuration
+- [x] Maven Wrapper and reproducible Maven execution
 - [x] Build lifecycles, phases, goals, and direct plugin execution
 - [x] Dependency scopes, local repository installation (`~/.m2`), and BOM imports (`dependencyManagement`)
 - [x] Plugin governance (`pluginManagement`, `maven-shade-plugin`, `maven-enforcer-plugin`)
 - [x] Multi-module projects: parent inheritance, aggregation, and reactor builds (`-pl`, `-am`)
 - [x] Spring Boot executable JAR packaging, manifest inspection, and build vs runtime profiles
-- [x] Private artifact repositories with Sonatype Nexus (Proxy, Hosted, Group, Snapshots & Releases)
+- [x] Private artifact repositories with Sonatype Nexus (Proxy, Hosted, Group, Snapshots, and Releases)
 - [x] GitLab CI/CD integration with dependency caching, JUnit reports, and artifact deployment
+- [x] Multi-JDK compatibility using Maven Toolchains (Java 8, 11, 17, and 21)
+- [x] Maven runtime vs compilation JDK separation and bytecode compatibility verification
 
 ### Planned Roadmap
+
 - [ ] Transitive dependency conflicts, `<exclusions>`, and dependency convergence rules
-- [ ] Multi-JDK LTS compatibility laboratory (Java 8, 11, 17, and 21)
-- [ ] Build quality, DevSecOps checks (SBOM / vulnerability scanning), and reproducible builds
+- [ ] Build quality and DevSecOps checks (SBOM, vulnerability scanning, and reproducible builds)
 
 ## Engineering Workflow
 
