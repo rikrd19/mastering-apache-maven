@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example.profiles</groupId>
+    <artifactId>environment-profiles</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <application.environment>default</application.environment>
+        <application.api.url>http://localhost:8080</application.api.url>
+        <application.logging.level>INFO</application.logging.level>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering> <!-- Enables placeholder interpolation in resource files -->
+            </resource>
+        </resources>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.3</version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <propertiesEncoding>${project.build.sourceEncoding}</propertiesEncoding>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>development</id>
+
+            <activation>
+                <property>
+                    <name>deploymentTarget</name>
+                    <value>development</value>
+                </property>
+            </activation>
+
+            <properties>
+                <application.environment>development</application.environment>
+                <application.api.url>http://localhost:8080</application.api.url>
+                <application.logging.level>DEBUG</application.logging.level>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>staging</id>
+
+            <activation>
+                <property>
+                    <name>deploymentTarget</name>
+                    <value>staging</value>
+                </property>
+            </activation>
+
+            <properties>
+                <application.environment>staging</application.environment>
+                <application.api.url>https://staging.example.com/api</application.api.url>
+                <application.logging.level>INFO</application.logging.level>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>production</id>
+
+            <activation>
+                <property>
+                    <name>deploymentTarget</name>
+                    <value>production</value>
+                </property>
+            </activation>
+            
+            <properties>
+                <application.environment>production</application.environment>
+                <application.api.url>https://api.example.com</application.api.url>
+                <application.logging.level>WARN</application.logging.level>
+            </properties>
+        </profile>
+    </profiles>
+
+</project>
