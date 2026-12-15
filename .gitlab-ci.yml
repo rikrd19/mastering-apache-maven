@@ -57,3 +57,23 @@ deploy_company_utils:
     - mvn -B -f 17-maven-artifact-repositories/maven-projects/company-utils/pom.xml deploy
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+verify_maven_profiles:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  parallel:
+    matrix:
+      - DEPLOYMENT_TARGET:
+          - development
+          - staging
+          - production
+  script:
+    - chmod +x mvnw
+    - java -version
+    - ./mvnw -B -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml clean verify -DdeploymentTarget="$DEPLOYMENT_TARGET"
+  artifacts:
+    when: always
+    reports:
+      junit: 20-maven-profiles/maven-projects/environment-profiles/target/surefire-reports/TEST-*.xml
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
