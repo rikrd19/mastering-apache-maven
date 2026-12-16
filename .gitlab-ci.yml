@@ -63,17 +63,37 @@ verify_maven_profiles:
   image: maven:3.9-eclipse-temurin-21
   parallel:
     matrix:
-      - DEPLOYMENT_TARGET:
-          - development
-          - staging
-          - production
+      - DEPLOYMENT_TARGET: development
+        EXPECTED_ENVIRONMENT: development
+        EXPECTED_API_URL: "http://localhost:8080"
+        EXPECTED_LOGGING_LEVEL: DEBUG
+
+      - DEPLOYMENT_TARGET: staging
+        EXPECTED_ENVIRONMENT: staging
+        EXPECTED_API_URL: "https://staging.example.com/api"
+        EXPECTED_LOGGING_LEVEL: INFO
+
+      - DEPLOYMENT_TARGET: production
+        EXPECTED_ENVIRONMENT: production
+        EXPECTED_API_URL: "https://api.example.com"
+        EXPECTED_LOGGING_LEVEL: WARN
+
   script:
     - chmod +x mvnw
     - java -version
-    - ./mvnw -B -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml clean verify -DdeploymentTarget="$DEPLOYMENT_TARGET"
+    - >
+      ./mvnw -B
+      -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml
+      clean verify
+      -DdeploymentTarget="$DEPLOYMENT_TARGET"
+      -Dexpected.environment="$EXPECTED_ENVIRONMENT"
+      -Dexpected.api.url="$EXPECTED_API_URL"
+      -Dexpected.logging.level="$EXPECTED_LOGGING_LEVEL"
+
   artifacts:
     when: always
     reports:
       junit: 20-maven-profiles/maven-projects/environment-profiles/target/surefire-reports/TEST-*.xml
+
   rules:
     - if: '$CI_COMMIT_BRANCH'

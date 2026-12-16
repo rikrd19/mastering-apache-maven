@@ -2143,3 +2143,47 @@ Lab 19 demonstrates transitive dependency resolution, nearest-definition mediati
 
 For the complete step-by-step troubleshooting and exclusion walkthrough, see [19-maven-transitive-dependencies/COMMANDS.md](19-maven-transitive-dependencies/COMMANDS.md).
 
+
+# 27. Maven Profiles, Automatic Activation, and Resource Filtering
+
+Lab 20 demonstrates environment-specific Maven profiles (`development`, `staging`, `production`), automatic profile activation (system property, JDK, OS, architecture, and file presence/absence), external profiles in `~/.m2/settings.xml`, resource filtering, CLI property precedence, and JUnit verification across a GitLab CI matrix.
+
+## Inspect available and active profiles
+
+```bash
+./mvnw -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml help:all-profiles
+./mvnw -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml -DdeploymentTarget=production help:active-profiles
+```
+
+## Filter resources with CLI property override precedence
+
+```bash
+./mvnw -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml \
+  -DdeploymentTarget=production \
+  -Dapplication.logging.level=DEBUG \
+  clean process-resources
+
+cat 20-maven-profiles/maven-projects/environment-profiles/target/classes/application.properties
+```
+
+## Inspect the effective POM relative to `-f`
+
+```bash
+./mvnw -o -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml \
+  -DdeploymentTarget=production \
+  help:effective-pom \
+  -Doutput=target/effective-pom.xml
+```
+
+## Verify filtered configuration with JUnit 5
+
+```bash
+./mvnw -B -f 20-maven-profiles/maven-projects/environment-profiles/pom.xml clean verify \
+  -DdeploymentTarget=production \
+  -Dexpected.environment=production \
+  -Dexpected.api.url=https://api.example.com \
+  -Dexpected.logging.level=WARN
+```
+
+For the full profile activation, external `settings.xml`, negative test, and GitLab CI matrix walkthrough, see [20-maven-profiles/COMMANDS.md](20-maven-profiles/COMMANDS.md).
+

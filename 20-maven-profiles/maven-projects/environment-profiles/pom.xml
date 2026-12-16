@@ -61,6 +61,88 @@
     </build>
 
     <profiles>
+
+        <profile>
+            <id>local-config-missing</id>
+
+            <activation>
+                <file>
+                    <missing>config/production.properties</missing>
+                </file>
+            </activation>
+
+            <properties>
+                <detected.config.status>production-config-missing</detected.config.status>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>local-config-present</id>
+
+            <activation>
+                <file>
+                    <exists>config/local.properties</exists>
+                </file>
+            </activation>
+
+            <properties>
+                <detected.config.profile>local-config-present</detected.config.profile>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>os-macos-arm64</id>
+
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+
+            <properties>
+                <detected.arch.profile>macos-arm64</detected.arch.profile>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>os-macos</id>
+
+            <activation>
+                <os>
+                    <family>mac</family>
+                </os>
+            </activation>
+
+            <properties>
+                <detected.os.profile>macos</detected.os.profile>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>jdk-21</id>
+
+            <activation>
+                <jdk>21</jdk>
+            </activation>
+
+            <properties>
+                <detected.jdk.profile>jdk-21</detected.jdk.profile>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>jdk-26</id>
+
+            <activation>
+                <jdk>26</jdk>
+            </activation>
+
+            <properties>
+                <detected.jdk.profile>jdk-26</detected.jdk.profile>
+            </properties>
+        </profile>
+
         <profile>
             <id>development</id>
 
@@ -104,7 +186,7 @@
                     <value>production</value>
                 </property>
             </activation>
-            
+
             <properties>
                 <application.environment>production</application.environment>
                 <application.api.url>https://api.example.com</application.api.url>
