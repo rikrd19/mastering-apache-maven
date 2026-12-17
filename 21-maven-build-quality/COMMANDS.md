@@ -15,18 +15,19 @@ PROJECT="21-maven-build-quality/maven-projects/build-quality"
 
 ## 1. Run the Full Quality Verification Lifecycle
 
-Execute Enforcer (`validate`), compilation, JUnit 5 tests (`CalculatorTest`), Checkstyle (`verify`), and SpotBugs (`verify`):
+Execute Enforcer (`validate`), JaCoCo agent (`initialize`), compilation, JUnit 5 tests (`CalculatorTest`), Checkstyle (`verify`), SpotBugs (`verify`), and JaCoCo report/check (`verify`):
 
 ```bash
-./mvnw -f "$PROJECT/pom.xml" clean verify
+./mvnw -B -f "$PROJECT/pom.xml" clean verify
 ```
 
 Expected result:
 
 - Enforcer rules pass (`requireMavenVersion`, `requireJavaVersion`, `dependencyConvergence`, `banDuplicatePomDependencyVersions`).
-- `CalculatorTest` passes (`Tests run: 5, Failures: 0, Errors: 0, Skipped: 0`).
+- `CalculatorTest` passes (`Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`).
 - Checkstyle reports `0` violations across main and test sources.
 - SpotBugs reports `0` defects after fixing `HE_EQUALS_USE_HASHCODE` in `SpotBugsProbe.java`.
+- JaCoCo passes `90%` minimum line and branch coverage (`100%` line / `100%` branch on `Calculator`).
 - Final status: `BUILD SUCCESS`.
 
 ## 2. Run Individual Quality Plugins
@@ -112,3 +113,66 @@ Expected output:
 ```text
 .gitignore:2:**/target/	21-maven-build-quality/maven-projects/build-quality/target
 ```
+
+## 7. JaCoCo — Code Coverage
+
+### Run coverage verification
+
+```bash
+./mvnw -B -f "$PROJECT/pom.xml" clean verify
+```
+
+### Open HTML coverage report
+
+```bash
+open "$PROJECT/target/site/jacoco/index.html"
+```
+
+### Inspect generated coverage artifacts
+
+```bash
+find "$PROJECT/target" -maxdepth 4 -type f \
+  \( -iname "*jacoco*" -o -path "*/site/jacoco/*" \) -print
+```
+
+### Inspect XML coverage counters
+
+```bash
+grep -E '<counter type="(INSTRUCTION|BRANCH|LINE|METHOD|CLASS)"' \
+  "$PROJECT/target/site/jacoco/jacoco.xml"
+```
+
+### Demonstrate coverage gate failure
+
+Temporarily remove the two tests for `Calculator.absolute()`:
+
+- `shouldReturnAbsoluteValueForNegativeNumber()`
+- `shouldReturnAbsoluteValueForPositiveNumber()`
+
+Keep the production method unchanged and run:
+
+```bash
+./mvnw -B -f "$PROJECT/pom.xml" clean verify
+```
+
+Expected result:
+
+- JUnit: 5 tests passed.
+- Line coverage: 70%.
+- Branch coverage: 50%.
+- JaCoCo: `BUILD FAILURE`.
+
+### Restore coverage
+
+Restore both tests and run:
+
+```bash
+./mvnw -B -f "$PROJECT/pom.xml" clean verify
+```
+
+Expected result:
+
+- JUnit: 7 tests passed.
+- Line coverage: 100%.
+- Branch coverage: 100%.
+- JaCoCo: `BUILD SUCCESS`.

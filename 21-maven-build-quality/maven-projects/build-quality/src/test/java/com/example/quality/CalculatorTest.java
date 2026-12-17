@@ -36,4 +36,14 @@ class CalculatorTest {
                 () -> calculator.divide(10, 0)
         );
     }
+
+    @Test
+    void shouldReturnAbsoluteValueForNegativeNumber() {
+        assertEquals(5, calculator.absolute(-5));
+    }
+
+    @Test
+    void shouldReturnAbsoluteValueForPositiveNumber() {
+        assertEquals(5, calculator.absolute(5));
+    }
 }

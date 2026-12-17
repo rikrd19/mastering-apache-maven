@@ -21,4 +21,12 @@ public class Calculator {
 
         return (double) dividend / divisor;
     }
+
+    public int absolute(int number) {
+        if (number < 0) {
+            return -number;
+        }
+
+        return number;
+    }
 }
