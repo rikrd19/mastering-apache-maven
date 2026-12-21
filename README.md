@@ -1,6 +1,6 @@
 # Mastering Apache Maven
 
-> A hands-on Apache Maven engineering laboratory covering build lifecycles, dependency and plugin management, multi-module architectures, Java compatibility, private artifact repositories, and CI/CD integration.
+> A hands-on Apache Maven engineering laboratory covering build lifecycles, dependency and plugin management, multi-module architectures, Java compatibility, private artifact repositories, build quality gates, software supply chain security, and CI/CD integration.
 
 ## Overview
 
@@ -16,6 +16,8 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 | **Java (JDK 8, 11, 17, 21)** | Multi-version compatibility, compilation targets, and Maven Toolchains |
 | **Spring Boot 4.1.1** | Executable JAR repackaging, runtime profiles, and automated testing |
 | **JUnit 5 (BOM-managed)** | Unit and endpoint verification with Surefire JUnit XML reports |
+| **Enforcer, Checkstyle, SpotBugs & JaCoCo** | Automated environment governance, code style, static bytecode analysis, and coverage quality gates (90% line/branch) |
+| **CycloneDX & OWASP Dependency-Check** | Software Bill of Materials (SBOM), SCA vulnerability scanning (`CVSS >= 7.0`), and reproducible JAR builds |
 | **Sonatype Nexus Repository 3 (Docker Compose)** | Self-hosted Proxy, Hosted (Releases/Snapshots), and Group repositories |
 | **GitLab CI/CD** | Automated `build`, `test`, and `deploy` pipelines with `.m2` caching |
 
@@ -33,6 +35,8 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 | `18-java-compatibility-toolchains` | Independent Maven projects targeting Java 8, 11, 17, and 21; Maven Compiler Plugin, Maven Toolchains Plugin, JDK selection, and bytecode compatibility verification | [Lab 18 README](18-java-compatibility-toolchains/README.md) · [Commands](18-java-compatibility-toolchains/COMMANDS.md) |
 | `19-maven-transitive-dependencies` | Transitive dependency resolution, nearest-definition mediation, `jackson-bom` alignment, `maven-enforcer-plugin` (`dependencyConvergence`), `<exclusions>`, and runtime `NoClassDefFoundError` analysis | [Lab 19 README](19-maven-transitive-dependencies/README.md) · [Commands](19-maven-transitive-dependencies/COMMANDS.md) |
 | `20-maven-profiles` | Environment-specific Maven profiles (`development`, `staging`, `production`), automatic activation (JDK, OS, architecture, files), external `settings.xml` profiles, resource filtering, CLI property precedence, JUnit verification, and GitLab CI matrix | [Lab 20 README](20-maven-profiles/README.md) · [Commands](20-maven-profiles/COMMANDS.md) |
+| `21-maven-build-quality` | Automated build quality gates: `maven-enforcer-plugin`, Checkstyle (`config/checkstyle.xml`), SpotBugs (`HE_EQUALS_USE_HASHCODE` detection & fix), and JaCoCo (`90%` line/branch coverage thresholds & HTML/XML reports) | [Lab 21 README](21-maven-build-quality/README.md) · [Commands](21-maven-build-quality/COMMANDS.md) |
+| `22-maven-supply-chain-security` | DevSecOps supply chain controls: CycloneDX SBOM (`bom.json`/`bom.xml`), OWASP Dependency-Check (`NVD_API_KEY`, `failBuildOnCVSS=7.0`), Maven Enforcer, and reproducible JAR builds (`project.build.outputTimestamp` SHA-256 verification) | [Lab 22 README](22-maven-supply-chain-security/README.md) · [Commands](22-maven-supply-chain-security/COMMANDS.md) |
 
 ### Command Reference
 
@@ -116,6 +120,23 @@ For Lab 17 (Nexus Repository and private artifact deployment), follow the Docker
   -Dexpected.logging.level=WARN
 ```
 
+### Lab 21 — Maven Build Quality (Enforcer, Checkstyle, SpotBugs & JaCoCo)
+
+```bash
+# Run Enforcer, JUnit 5 (7 tests), Checkstyle, SpotBugs, and JaCoCo 90% coverage gates (requires Java 21)
+./mvnw -B -f 21-maven-build-quality/maven-projects/build-quality/pom.xml clean verify
+```
+
+### Lab 22 — Supply Chain Security (SBOM, OWASP SCA & Reproducible Builds)
+
+```bash
+# Generate CycloneDX SBOM (target/bom.json, target/bom.xml) and reproducible JAR
+./mvnw -B -f 22-maven-supply-chain-security/maven-projects/supply-chain-project/pom.xml clean package
+
+# Run full verification including OWASP Dependency-Check (requires NVD_API_KEY in environment)
+./mvnw -B -f 22-maven-supply-chain-security/maven-projects/supply-chain-project/pom.xml clean verify
+```
+
 ## CI/CD Pipeline
 
 The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`build` → `test` → `deploy`) with local Maven repository caching (`.m2/repository/`).
@@ -128,11 +149,13 @@ The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`bui
 | `verify_maven_profiles` | `test` | Parallel matrix (`development`, `staging`, `production`) verifying filtered resources with JUnit 5 and publishing Surefire XML reports |
 | `deploy_company_utils` | `deploy` | Publishes Snapshot artifacts to Nexus via `mvn deploy` using masked CI credentials (`main` branch) |
 
-**Lab 18 CI/CD note:** The Java compatibility projects are verified locally using Maven Toolchains. Integrating them into GitLab CI requires the runner environment to provide all requested JDK installations and a correctly configured `~/.m2/toolchains.xml` for the runner user. The current pipeline does not yet include Lab 18 jobs.
+**CI/CD scope notes:**
+- **Lab 18 (Toolchains):** Verified locally; integrating into GitLab CI requires a runner providing JDK 8, 11, 17, and 21 with its own `~/.m2/toolchains.xml`.
+- **Labs 21 & 22 (Build Quality & Supply Chain Security):** Verified locally (`BUILD SUCCESS` across all quality gates, SBOM, OWASP Dependency-Check, and SHA-256 reproducibility). Pipeline jobs for Lab 21 quality gates and Lab 22 SBOM/SCA (with masked `NVD_API_KEY`) are planned as the next CI/CD extension.
 
-## Skills Demonstrated & Roadmap
+## Skills Demonstrated
 
-### Implemented
+### Completed Curriculum
 
 - [x] Standard Maven project layout, coordinates, and POM configuration
 - [x] Maven Wrapper and reproducible Maven execution
@@ -142,15 +165,17 @@ The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`bui
 - [x] Multi-module projects: parent inheritance, aggregation, and reactor builds (`-pl`, `-am`)
 - [x] Spring Boot executable JAR packaging, manifest inspection, and build vs runtime profiles
 - [x] Private artifact repositories with Sonatype Nexus (Proxy, Hosted, Group, Snapshots, and Releases)
-- [x] GitLab CI/CD integration with dependency caching, JUnit reports, and artifact deployment
+- [x] GitLab CI/CD integration with dependency caching, JUnit reports, parallel matrix jobs, and artifact deployment
 - [x] Multi-JDK compatibility using Maven Toolchains (Java 8, 11, 17, and 21)
 - [x] Maven runtime vs compilation JDK separation and bytecode compatibility verification
 - [x] Transitive dependency mediation, `<exclusions>`, BOM alignment, and `dependencyConvergence` enforcement
 - [x] Maven profiles (explicit, automatic JDK/OS/arch/file activation, and external `settings.xml`), resource filtering, CLI property precedence, and GitLab CI matrix verification
+- [x] Automated build quality gates: Maven Enforcer, Checkstyle, SpotBugs static bytecode analysis, and JaCoCo line/branch coverage thresholds (90%)
+- [x] Software supply chain security: CycloneDX SBOM generation, OWASP Dependency-Check vulnerability scanning (`CVSS >= 7.0`), and reproducible JAR builds (`project.build.outputTimestamp`)
 
-### Planned Roadmap
+### Optional Next CI/CD Extensions
 
-- [ ] Build quality and DevSecOps checks (SBOM, vulnerability scanning, and reproducible builds)
+- [ ] Add GitLab CI jobs for Lab 21 build quality gates and Lab 22 SBOM / OWASP Dependency-Check reports
 
 ## Engineering Workflow
 

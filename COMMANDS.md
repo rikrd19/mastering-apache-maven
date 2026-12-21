@@ -2187,3 +2187,52 @@ cat 20-maven-profiles/maven-projects/environment-profiles/target/classes/applica
 
 For the full profile activation, external `settings.xml`, negative test, and GitLab CI matrix walkthrough, see [20-maven-profiles/COMMANDS.md](20-maven-profiles/COMMANDS.md).
 
+
+# 28. Build Quality Gates (Enforcer, Checkstyle, SpotBugs, and JaCoCo)
+
+Lab 21 enforces environment and POM governance (`maven-enforcer-plugin`), source/test code style (`maven-checkstyle-plugin`), static bytecode defect detection (`spotbugs-maven-plugin`), and 90% minimum line and branch coverage (`jacoco-maven-plugin`).
+
+## Run all build quality gates (requires Java 21)
+
+```bash
+./mvnw -B -f 21-maven-build-quality/maven-projects/build-quality/pom.xml clean verify
+```
+
+## Generate and open SpotBugs and JaCoCo HTML reports
+
+```bash
+./mvnw -B -f 21-maven-build-quality/maven-projects/build-quality/pom.xml clean verify spotbugs:spotbugs
+open 21-maven-build-quality/maven-projects/build-quality/target/site/spotbugs.html
+open 21-maven-build-quality/maven-projects/build-quality/target/site/jacoco/index.html
+```
+
+For individual plugin executions, Checkstyle XML inspection, and coverage gate failure/remediation steps, see [21-maven-build-quality/COMMANDS.md](21-maven-build-quality/COMMANDS.md).
+
+
+# 29. Supply Chain Security (CycloneDX SBOM, OWASP Dependency-Check, and Reproducible Builds)
+
+Lab 22 generates CycloneDX SBOMs (`bom.json`, `bom.xml`), scans dependencies against the NVD with OWASP Dependency-Check (`failBuildOnCVSS=7.0`), and verifies deterministic JAR builds using `<project.build.outputTimestamp>`.
+
+## Generate CycloneDX SBOM and reproducible JAR (requires Java 21)
+
+```bash
+./mvnw -B -f 22-maven-supply-chain-security/maven-projects/supply-chain-project/pom.xml clean package
+```
+
+## Run OWASP Dependency-Check vulnerability scan
+
+```bash
+export NVD_API_KEY="<your-nvd-api-key>"
+./mvnw -B -f 22-maven-supply-chain-security/maven-projects/supply-chain-project/pom.xml clean verify
+```
+
+## Verify identical SHA-256 digests across two clean builds
+
+```bash
+PROJECT="22-maven-supply-chain-security/maven-projects/supply-chain-project"
+./mvnw -B -f "$PROJECT/pom.xml" clean package && shasum -a 256 "$PROJECT/target/supply-chain-project-1.0.0-SNAPSHOT.jar"
+./mvnw -B -f "$PROJECT/pom.xml" clean package && shasum -a 256 "$PROJECT/target/supply-chain-project-1.0.0-SNAPSHOT.jar"
+```
+
+For full SBOM inspection, OWASP HTML/JSON report checks, and `.gitignore` verification, see [22-maven-supply-chain-security/COMMANDS.md](22-maven-supply-chain-security/COMMANDS.md).
+
