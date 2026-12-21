@@ -25,9 +25,9 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 
 | Module | Topic & Key Concepts | Documentation |
 |---|---|---|
-| `01-manual-build` | Manual compilation with `javac` as a baseline to understand what Maven automates | [HelloMaven.java](01-manual-build/src/main/java/HelloMaven.java) |
-| `02-first-maven-project` | Quickstart archetype, standard directory layout, lifecycle phases, JUnit BOM, `pluginManagement`, `maven-shade-plugin`, and Maven profiles | [pom.xml](02-first-maven-project/hello-maven/pom.xml) |
-| `13-multi-module` | Introductory multi-module aggregator (`core`, `app`) with centralized `dependencyManagement` | [pom.xml](13-multi-module/pom.xml) |
+| `01-manual-build` | Manual compilation with `javac` as a baseline to understand what Maven automates | [Lab 01 README](01-manual-build/README.md) |
+| `02-first-maven-project` | Quickstart archetype, standard directory layout, lifecycle phases, JUnit BOM, `pluginManagement`, `maven-shade-plugin`, and Maven profiles | [Lab 02 README](02-first-maven-project/README.md) |
+| `13-multi-module` | Introductory multi-module aggregator (`core`, `app`) with centralized `dependencyManagement` | [Lab 13 README](13-multi-module/README.md) |
 | `14-spring-boot` | Spring Boot executable JAR vs `.original`, `MANIFEST.MF` inspection, Maven vs Spring Boot profiles, and automated tests | [Lab 14 README](14-spring-boot/README.md) |
 | `15-maven-dependencies` | Independent `library` and `consumer` projects communicating through `mvn install` and the local `~/.m2` repository | [Lab 15 README](15-maven-dependencies/README.md) |
 | `16-maven-multi-module` | 3-module reactor (`common` → `service` → `application`), parent inheritance, selective builds (`-pl`, `-am`), BOMs, and `maven-enforcer-plugin` | [Lab 16 README](16-maven-multi-module/README.md) |
@@ -173,10 +173,6 @@ The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`bui
 - [x] Automated build quality gates: Maven Enforcer, Checkstyle, SpotBugs static bytecode analysis, and JaCoCo line/branch coverage thresholds (90%)
 - [x] Software supply chain security: CycloneDX SBOM generation, OWASP Dependency-Check vulnerability scanning (`CVSS >= 7.0`), and reproducible JAR builds (`project.build.outputTimestamp`)
 
-### Optional Next CI/CD Extensions
-
-- [ ] Add GitLab CI jobs for Lab 21 build quality gates and Lab 22 SBOM / OWASP Dependency-Check reports
-
 ## Engineering Workflow
 
 Each laboratory follows a consistent verification loop:
@@ -187,3 +183,7 @@ Each laboratory follows a consistent verification loop:
 4. **Inspect** build logs, effective POMs, dependency trees, and packaged artifacts.
 5. **Investigate** edge cases and failure modes.
 6. **Document** reproducible commands and architectural takeaways.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
