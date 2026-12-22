@@ -1,10 +1,12 @@
 # Mastering Apache Maven
 
+[![Maven CI](https://github.com/rikrd19/mastering-apache-maven/actions/workflows/maven-ci.yml/badge.svg)](https://github.com/rikrd19/mastering-apache-maven/actions/workflows/maven-ci.yml)
+
 > A hands-on Apache Maven engineering laboratory covering build lifecycles, dependency and plugin management, multi-module architectures, Java compatibility, private artifact repositories, build quality gates, software supply chain security, and CI/CD integration.
 
 ## Overview
 
-This repository documents a practical, terminal-first journey through Apache Maven—from manual `javac` compilation to production-oriented Java builds integrated with Sonatype Nexus and GitLab CI/CD.
+This repository documents a practical, terminal-first journey through Apache Maven—from manual `javac` compilation to production-oriented Java builds integrated with Sonatype Nexus, GitLab CI/CD, and GitHub Actions.
 
 Every laboratory emphasizes executable projects, command-line inspection (`effective-pom`, `dependency:tree`, JAR/manifest analysis), and reproducible verification rather than theory alone.
 
@@ -19,7 +21,8 @@ Every laboratory emphasizes executable projects, command-line inspection (`effec
 | **Enforcer, Checkstyle, SpotBugs & JaCoCo** | Automated environment governance, code style, static bytecode analysis, and coverage quality gates (90% line/branch) |
 | **CycloneDX & OWASP Dependency-Check** | Software Bill of Materials (SBOM), SCA vulnerability scanning (`CVSS >= 7.0`), and reproducible JAR builds |
 | **Sonatype Nexus Repository 3 (Docker Compose)** | Self-hosted Proxy, Hosted (Releases/Snapshots), and Group repositories |
-| **GitLab CI/CD** | Automated `build`, `test`, and `deploy` pipelines with `.m2` caching |
+| **GitLab CI/CD** | Automated `build`, `test`, and `deploy` pipelines with `.m2` caching and parallel environment matrices |
+| **GitHub Actions** | Automated PR/push workflows for Lab 21 build quality gates and Lab 22 SBOM, OWASP SCA, and SHA-256 reproducibility |
 
 ## Laboratories & Repository Structure
 
@@ -137,7 +140,11 @@ For Lab 17 (Nexus Repository and private artifact deployment), follow the Docker
 ./mvnw -B -f 22-maven-supply-chain-security/maven-projects/supply-chain-project/pom.xml clean verify
 ```
 
-## CI/CD Pipeline
+## CI/CD Pipelines
+
+The repository demonstrates Maven CI/CD automation across two complementary platforms without duplicating responsibilities:
+
+### GitLab CI/CD
 
 The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`build` → `test` → `deploy`) with local Maven repository caching (`.m2/repository/`).
 
@@ -149,9 +156,16 @@ The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`bui
 | `verify_maven_profiles` | `test` | Parallel matrix (`development`, `staging`, `production`) verifying filtered resources with JUnit 5 and publishing Surefire XML reports |
 | `deploy_company_utils` | `deploy` | Publishes Snapshot artifacts to Nexus via `mvn deploy` using masked CI credentials (`main` branch) |
 
-**CI/CD scope notes:**
-- **Lab 18 (Toolchains):** Verified locally; integrating into GitLab CI requires a runner providing JDK 8, 11, 17, and 21 with its own `~/.m2/toolchains.xml`.
-- **Labs 21 & 22 (Build Quality & Supply Chain Security):** Verified locally (`BUILD SUCCESS` across all quality gates, SBOM, OWASP Dependency-Check, and SHA-256 reproducibility). Pipeline jobs for Lab 21 quality gates and Lab 22 SBOM/SCA (with masked `NVD_API_KEY`) are planned as the next CI/CD extension.
+### GitHub Actions
+
+The workflow [`.github/workflows/maven-ci.yml`](.github/workflows/maven-ci.yml) runs on `push` (`main`, `ci/**`), `pull_request` (`main`), and `workflow_dispatch` on `ubuntu-latest` with Temurin JDK 21, read-only permissions (`contents: read`), Maven dependency caching, and 14-day artifact retention.
+
+| Job | Lab | Scope & Published Artifacts |
+|---|---|---|
+| `maven-build-quality` | Lab 21 | Runs Enforcer, JUnit 5, Checkstyle, SpotBugs (`check` + HTML site), and JaCoCo 90% coverage gates; uploads `lab-21-build-quality-reports` (Surefire, Checkstyle XML, SpotBugs XML/HTML, JaCoCo site) |
+| `maven-supply-chain-security` | Lab 22 | Runs two independent clean builds (`package` + `verify`) with CycloneDX SBOM, OWASP Dependency-Check (`NVD_API_KEY` secret + NVD DB cache), and SHA-256 reproducibility verification; uploads `lab-22-supply-chain-security-reports` |
+
+**Scope note (Lab 18 — Toolchains):** Multi-JDK Toolchains builds are verified locally (`Java 8`, `11`, `17`, and `21`); integrating them into CI requires a runner provisioned with all four JDK installations and its own `~/.m2/toolchains.xml`.
 
 ## Skills Demonstrated
 
@@ -166,6 +180,7 @@ The root [`.gitlab-ci.yml`](.gitlab-ci.yml) defines a three-stage pipeline (`bui
 - [x] Spring Boot executable JAR packaging, manifest inspection, and build vs runtime profiles
 - [x] Private artifact repositories with Sonatype Nexus (Proxy, Hosted, Group, Snapshots, and Releases)
 - [x] GitLab CI/CD integration with dependency caching, JUnit reports, parallel matrix jobs, and artifact deployment
+- [x] GitHub Actions CI integration with PR validation, Maven and NVD database caching, secret management (`NVD_API_KEY`), automated quality/security artifacts, and CI-verified SHA-256 build reproducibility
 - [x] Multi-JDK compatibility using Maven Toolchains (Java 8, 11, 17, and 21)
 - [x] Maven runtime vs compilation JDK separation and bytecode compatibility verification
 - [x] Transitive dependency mediation, `<exclusions>`, BOM alignment, and `dependencyConvergence` enforcement

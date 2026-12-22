@@ -112,9 +112,9 @@ All generated artifacts remain inside `target/` and are excluded from version co
 
 ## Security & CI/CD Considerations
 
-- Never commit `NVD_API_KEY` or local NVD databases to Git; inject `NVD_API_KEY` as a masked CI/CD variable.
-- Keep `target/` untracked via `.gitignore` and publish SBOM/SCA reports as CI job artifacts when integrating into pipelines.
-- When extending `.gitlab-ci.yml`, cache the local Maven repository and NVD data directory (or run fast `clean package` SBOM + reproducibility checks on every commit and scheduled/dedicated OWASP `verify` scans) to avoid NVD rate limits.
+- Never commit `NVD_API_KEY` or local NVD databases to Git; inject `NVD_API_KEY` as a masked CI/CD secret.
+- Keep `target/` untracked via `.gitignore` and publish SBOM/SCA reports as CI job artifacts.
+- In CI, the `maven-supply-chain-security` job in [`.github/workflows/maven-ci.yml`](../.github/workflows/maven-ci.yml) caches the NVD database (`~/.m2/repository/org/owasp/dependency-check-data/`), injects `NVD_API_KEY` from GitHub Secrets, verifies two-build SHA-256 reproducibility, and publishes `lab-22-supply-chain-security-reports`.
 
 ## Key Takeaways
 
